@@ -237,7 +237,7 @@ td.num,th.num{text-align:right}
   <div class="card">
     <div class="grid2">
       <div><label>Ticker</label><input id="v-ticker" placeholder="CPALL"></div>
-      <div><label>ประเภทหุ้น</label><select id="v-style"><option>เติบโต (Growth)</option><option>ปันผล (Dividend)</option><option selected>แข็งแกร่ง (Defensive)</option><option>วัฏจักร (Cyclical)</option><option>Turnaround</option><option>เก็งกำไร (Speculative)</option><option>ยังไม่จัดประเภท</option></select></div>
+      <div><label>ประเภทหุ้น (US: ระบบจัดให้อัตโนมัติ)</label><select id="v-style"><option>เติบโต (Growth)</option><option>ปันผล (Dividend)</option><option>แข็งแกร่ง (Defensive)</option><option>วัฏจักร (Cyclical)</option><option>Turnaround</option><option>เก็งกำไร (Speculative)</option><option selected>ยังไม่จัดประเภท</option></select></div>
     </div>
     <div class="grid2">
       <div><label>ตลาด</label><select id="v-mkt" onchange="vMktHint()"><option>TH</option><option>US</option></select></div>
@@ -924,6 +924,19 @@ function valCard(v,i,big){
       <button class="btn-danger btn-sm" onclick="delVal(${i})">ลบ</button>
     </div></div>`;
 }
+function classifyUS(j){
+  const s=(j.sector||'').toLowerCase(),ind=(j.industry||'').toLowerCase();
+  const g=j.growth,rg=j.revGrowth,y=j.yieldPct||0,beta=j.beta||1;
+  const grow=Math.max(g!==null?g:-99,rg!==null?rg:-99);
+  if(j.pe===null||j.pe<=0)return['เก็งกำไร (Speculative)','กำไรติดลบ/ยังไม่มีกำไร'];
+  if(y>=3.5)return['ปันผล (Dividend)','จ่ายปันผลสูง '+y.toFixed(1)+'%/ปี'];
+  const cyc=ind.includes('semiconductor')||s.includes('energy')||s.includes('basic materials')||ind.includes('auto')||ind.includes('airline')||ind.includes('steel')||ind.includes('shipping')||ind.includes('chemical');
+  if(cyc)return grow>25?['เติบโต (Growth)','กลุ่มวัฏจักร ('+(j.industry||j.sector)+') แต่กำลังโตแรง '+grow.toFixed(0)+'% — ระวังขาลงของรอบ']:['วัฏจักร (Cyclical)','อุตสาหกรรม '+(j.industry||j.sector)+' ขึ้นลงตามรอบเศรษฐกิจ'];
+  if(s.includes('consumer defensive')||s.includes('utilities')||s.includes('healthcare'))return['แข็งแกร่ง (Defensive)','กลุ่ม '+j.sector+' ทนเศรษฐกิจ'];
+  if(grow>=15)return['เติบโต (Growth)','กำไร/รายได้โต '+grow.toFixed(0)+'%'];
+  if(beta>=1.6)return['เก็งกำไร (Speculative)','ผันผวนสูง (Beta '+beta.toFixed(1)+')'];
+  return['แข็งแกร่ง (Defensive)','กำไรสม่ำเสมอ โตปานกลาง'];
+}
 async function fetchUSVal(){
   const t=document.getElementById('v-ticker').value.trim().toUpperCase();
   const el=document.getElementById('v-fetch-status');
@@ -939,7 +952,9 @@ async function fetchUSVal(){
     document.getElementById('v-yield').value=(j.yieldPct||0).toFixed(2);
     set('v-roe',j.roe,1);set('v-de',j.de,2);set('v-g',j.growth,1);set('v-atarget',j.target,2);
     document.getElementById('v-mkt').value='US';vMktHint();valPreview();
-    el.textContent='✓ '+t+(j.name?' ('+j.name+')':'')+' สำเร็จ — ตรวจตัวเลขก่อนกดประเมิน หมายเหตุ: Growth ที่ได้คือกำไรโตไตรมาสล่าสุด ถ้ามีตัวเลขคาดการณ์ 5 ปีจาก Yahoo แท็บ Analysis ให้แก้เอง';
+    const cls=classifyUS(j);
+    document.getElementById('v-style').value=cls[0];
+    el.textContent='✓ '+t+(j.name?' ('+j.name+')':'')+' — จัดประเภทให้: '+cls[0]+' เพราะ'+cls[1]+' (แก้เองได้ถ้าไม่เห็นด้วย) สำเร็จ — ตรวจตัวเลขก่อนกดประเมิน หมายเหตุ: Growth ที่ได้คือกำไรโตไตรมาสล่าสุด ถ้ามีตัวเลขคาดการณ์ 5 ปีจาก Yahoo แท็บ Analysis ให้แก้เอง';
   }catch(e){el.textContent='✗ ดึงไม่ได้: '+e.message+' — ตรวจว่าอัปเดต Code.gs แล้ว Deploy แบบ New version หรือกรอกมือจาก Yahoo แทน'}
 }
 function vMktHint(){
