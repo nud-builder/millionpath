@@ -645,75 +645,7 @@ async function initSync(){
   try{
     const r=await fetch(D.syncUrl+"?action=load");const j=await r.json();
     if(j&&!j.empty&&!j.error){
-      if((j.updatedAt||0)>(D.updatedAt||0)){const url=D.syncUrl;D=normalize(j);if(!D.syncUrl)D.syncUrl=url;localStorage.setItem(LS_KEY,JSON.stringify(D));function renderTC(){
-  const el=document.getElementById("tc-result");if(!el)return;
-  const b=Number(document.getElementById("tc-buy").value||0),s=Number(document.getElementById("tc-sell").value||0);
-  const q=Number(document.getElementById("tc-qty").value||0),f=Number(document.getElementById("tc-fee").value||0)/100;
-  if(!b||!q){el.textContent="กรอกราคาซื้อ-ขายและจำนวนหุ้น";return}
-  const cost=b*q*(1+f);
-  const beSell=b*(1+f)/(1-f);
-  let out="ต้นทุนรวม (รวมค่าธรรมเนียม): <b>"+fmt(cost)+"</b><br>ราคาขายเท่าทุน: <b>"+beSell.toFixed(2)+"</b> (ต้องขึ้น "+((beSell/b-1)*100).toFixed(2)+"%)";
-  if(s>0){const proc=s*q*(1-f);const pf2=proc-cost;
-    out+="<br>ขายที่ "+s+": ได้สุทธิ "+fmt(proc)+" → <b style=\"color:"+(pf2>=0?"var(--green)":"var(--red)")+"\">"+(pf2>=0?"กำไร +":"ขาดทุน −")+Math.abs(Math.round(pf2)).toLocaleString()+" บาท ("+(pf2/cost*100).toFixed(2)+"%)</b>"}
-  el.innerHTML=out;
-}
-function renderDL(){
-  const el=document.getElementById("dl-result");if(!el)return;
-  const o=Number(document.getElementById("dl-old").value||0),n=Number(document.getElementById("dl-new").value||0);
-  const p=Number(document.getElementById("dl-p").value||0),pn=Number(document.getElementById("dl-pn").value||0);
-  if(!o||!n){el.textContent="กรอกจำนวนหุ้นเดิมและหุ้นใหม่";return}
-  const dil=n/(o+n);
-  let out="สัดส่วนความเป็นเจ้าของถูกลด (Dilution): <b style=\"color:var(--red)\">−"+(dil*100).toFixed(1)+"%</b> — กำไรต่อหุ้น (EPS) ลดลงเท่ากันถ้ากำไรรวมเท่าเดิม<br><span style=\"color:var(--muted)\">สูตร: หุ้นใหม่ ÷ (หุ้นเดิม + หุ้นใหม่) = "+n+" ÷ "+(o+n)+"</span>";
-  if(p>0&&pn>0){const terp=(o*p+n*pn)/(o+n);
-    out+="<br>ราคาทฤษฎีหลังเพิ่มทุน (TERP): <b>"+terp.toFixed(2)+"</b> ("+((terp/p-1)*100).toFixed(1)+"% จากราคาปัจจุบัน)<br><span style=\"color:var(--muted)\">สูตร: (หุ้นเดิม×ราคาตลาด + หุ้นใหม่×ราคาเพิ่มทุน) ÷ หุ้นทั้งหมด — ยิ่งขายหุ้นใหม่ถูกกว่าตลาดมาก ราคายิ่งถูกกดลง</span>"}
-  el.innerHTML=out;
-}
-function renderCP(){
-  const el=document.getElementById("cp-result");if(!el)return;
-  const mode=document.getElementById("cp-mode").value;
-  const P=Number(document.getElementById("cp-p").value||0),M=Number(document.getElementById("cp-m").value||0);
-  const r=Number(document.getElementById("cp-r").value||0)/100,Y=Number(document.getElementById("cp-y").value||0);
-  if(!P&&!M){el.textContent="กรอกตัวเลขเพื่อดูพลังของดอกเบี้ยทบต้น";return}
-  if(mode==="inv"){
-    if(!Y||r<=0){el.textContent="กรอกดอกเบี้ยและระยะเวลา";return}
-    const i=r/12,n=Y*12;
-    const fv=P*Math.pow(1+i,n)+(i>0?M*((Math.pow(1+i,n)-1)/i):M*n);
-    const put=P+M*n;
-    el.innerHTML="ลงทุน "+Y+" ปี ที่ "+(r*100).toFixed(1)+"%/ปี:<br>เงินที่ใส่เอง "+fmt(put)+" → กลายเป็น <b style=\"color:var(--green)\">"+fmt(fv)+"</b><br>ดอกเบี้ยทบต้นทำงานให้ฟรี: <b>"+fmt(fv-put)+"</b> ("+((fv/put-1)*100).toFixed(0)+"% ของเงินที่ใส่)";
-  }else{
-    if(!P||r<=0||!M){el.textContent="กรอกยอดหนี้ ดอกเบี้ย และยอดจ่าย/เดือน";return}
-    let B=P,months=0,intSum=0;
-    if(M<=B*r/12){el.innerHTML="<span style=\"color:var(--red)\">⚠ จ่าย "+fmt(M)+"/เดือน น้อยกว่าดอกเบี้ยที่เกิด ("+fmt(B*r/12)+"/เดือน) — หนี้ก้อนนี้ไม่มีวันหมด ต้องเพิ่มยอดจ่ายหรือเจรจาลดดอกเบี้ย</span>";return}
-    while(B>0.5&&months<600){const it=B*r/12;intSum+=it;B=B+it-M;months++}
-    el.innerHTML="หนี้ "+fmt(P)+" ที่ดอก "+(r*100).toFixed(1)+"%/ปี จ่าย "+fmt(M)+"/เดือน:<br>หมดใน <b>"+Math.floor(months/12)+" ปี "+(months%12)+" เดือน</b> · ดอกเบี้ยที่จ่ายทิ้งรวม <b style=\"color:var(--red)\">"+fmt(intSum)+"</b><br><span style=\"color:var(--muted)\">ลองเพิ่มยอดจ่ายดู แล้วเทียบดอกเบี้ยที่ประหยัดได้ — นี่คือผลตอบแทนการันตี</span>";
-  }
-}
-function startupPopup(){
-  try{
-    const today=new Date().toISOString().slice(0,10);
-    if(localStorage.getItem("mp_popup_date")===today)return;
-    const items=[];
-    disciplineChecks().forEach(function(c){if(!c.ok)items.push("⚠ "+c.text)});
-    D.portfolio.forEach(function(p){const c=cvTHB(p),v=mvTHB(p);
-      if(c>0&&Number(p.last)>0){const chg=(v-c)/c*100;
-        if(chg>=D.rules.tp)items.push("🎯 "+p.ticker+" ถึงเป้าขาย (+"+chg.toFixed(1)+"%) — ตามกติกา TP");
-        else if(chg<=-D.rules.sl)items.push("⛔ "+p.ticker+" หลุด Stop ("+chg.toFixed(1)+"%)")}});
-    if(items.length){
-      document.getElementById("alert-modal-body").innerHTML=items.map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+x+"</div>"}).join("");
-      document.getElementById("alert-modal").classList.remove("hidden");
-      localStorage.setItem("mp_popup_date",today);
-    }
-  }catch(e){}
-}
-let prY=null;
-document.addEventListener("touchstart",function(e){prY=(window.scrollY<=0)?e.touches[0].clientY:null},{passive:true});
-document.addEventListener("touchmove",function(e){
-  if(prY!==null&&e.touches[0].clientY-prY>110){prY=null;
-    const el=document.getElementById("today");if(el)el.textContent="↻ กำลังรีเฟรช...";
-    if(D.syncUrl){initSync().then(function(){renderAll()})}else renderAll();
-  }
-},{passive:true});
-initInputs();renderAll();renderTC();renderDL();renderCP();initSync();startupPopup();const el=document.getElementById("sync-status");if(el)el.textContent="⬇ โหลดข้อมูลล่าสุดจากคลาวด์อัตโนมัติแล้ว"}
+      if((j.updatedAt||0)>(D.updatedAt||0)){const url=D.syncUrl;D=normalize(j);if(!D.syncUrl)D.syncUrl=url;localStorage.setItem(LS_KEY,JSON.stringify(D));initInputs();renderAll();const el=document.getElementById("sync-status");if(el)el.textContent="⬇ โหลดข้อมูลล่าสุดจากคลาวด์อัตโนมัติแล้ว"}
       else if((D.updatedAt||0)>(j.updatedAt||0))autoPush();
     }
   }catch(e){}
@@ -1584,7 +1516,75 @@ function renderConstitution(){
 function addRule(){var v=document.getElementById('new-rule').value.trim();if(!v)return;D.constitution.push(v);document.getElementById('new-rule').value='';D.sample=false;save()}
 function delRule(i){if(confirm('ลบกติกาข้อนี้?')){D.constitution.splice(i,1);D.sample=false;save()}}
 function renderAll(){renderDebts();renderAssets();renderCashflow();renderInvest();renderVals();renderTax();renderScenario();renderUSCalc();renderConstitution()}
-initInputs();renderAll();
+function renderTC(){
+  const el=document.getElementById("tc-result");if(!el)return;
+  const b=Number(document.getElementById("tc-buy").value||0),s=Number(document.getElementById("tc-sell").value||0);
+  const q=Number(document.getElementById("tc-qty").value||0),f=Number(document.getElementById("tc-fee").value||0)/100;
+  if(!b||!q){el.textContent="กรอกราคาซื้อ-ขายและจำนวนหุ้น";return}
+  const cost=b*q*(1+f);
+  const beSell=b*(1+f)/(1-f);
+  let out="ต้นทุนรวม (รวมค่าธรรมเนียม): <b>"+fmt(cost)+"</b><br>ราคาขายเท่าทุน: <b>"+beSell.toFixed(2)+"</b> (ต้องขึ้น "+((beSell/b-1)*100).toFixed(2)+"%)";
+  if(s>0){const proc=s*q*(1-f);const pf2=proc-cost;
+    out+="<br>ขายที่ "+s+": ได้สุทธิ "+fmt(proc)+" → <b style=\"color:"+(pf2>=0?"var(--green)":"var(--red)")+"\">"+(pf2>=0?"กำไร +":"ขาดทุน −")+Math.abs(Math.round(pf2)).toLocaleString()+" บาท ("+(pf2/cost*100).toFixed(2)+"%)</b>"}
+  el.innerHTML=out;
+}
+function renderDL(){
+  const el=document.getElementById("dl-result");if(!el)return;
+  const o=Number(document.getElementById("dl-old").value||0),n=Number(document.getElementById("dl-new").value||0);
+  const p=Number(document.getElementById("dl-p").value||0),pn=Number(document.getElementById("dl-pn").value||0);
+  if(!o||!n){el.textContent="กรอกจำนวนหุ้นเดิมและหุ้นใหม่";return}
+  const dil=n/(o+n);
+  let out="สัดส่วนความเป็นเจ้าของถูกลด (Dilution): <b style=\"color:var(--red)\">−"+(dil*100).toFixed(1)+"%</b> — กำไรต่อหุ้น (EPS) ลดลงเท่ากันถ้ากำไรรวมเท่าเดิม<br><span style=\"color:var(--muted)\">สูตร: หุ้นใหม่ ÷ (หุ้นเดิม + หุ้นใหม่) = "+n+" ÷ "+(o+n)+"</span>";
+  if(p>0&&pn>0){const terp=(o*p+n*pn)/(o+n);
+    out+="<br>ราคาทฤษฎีหลังเพิ่มทุน (TERP): <b>"+terp.toFixed(2)+"</b> ("+((terp/p-1)*100).toFixed(1)+"% จากราคาปัจจุบัน)<br><span style=\"color:var(--muted)\">สูตร: (หุ้นเดิม×ราคาตลาด + หุ้นใหม่×ราคาเพิ่มทุน) ÷ หุ้นทั้งหมด — ยิ่งขายหุ้นใหม่ถูกกว่าตลาดมาก ราคายิ่งถูกกดลง</span>"}
+  el.innerHTML=out;
+}
+function renderCP(){
+  const el=document.getElementById("cp-result");if(!el)return;
+  const mode=document.getElementById("cp-mode").value;
+  const P=Number(document.getElementById("cp-p").value||0),M=Number(document.getElementById("cp-m").value||0);
+  const r=Number(document.getElementById("cp-r").value||0)/100,Y=Number(document.getElementById("cp-y").value||0);
+  if(!P&&!M){el.textContent="กรอกตัวเลขเพื่อดูพลังของดอกเบี้ยทบต้น";return}
+  if(mode==="inv"){
+    if(!Y||r<=0){el.textContent="กรอกดอกเบี้ยและระยะเวลา";return}
+    const i=r/12,n=Y*12;
+    const fv=P*Math.pow(1+i,n)+(i>0?M*((Math.pow(1+i,n)-1)/i):M*n);
+    const put=P+M*n;
+    el.innerHTML="ลงทุน "+Y+" ปี ที่ "+(r*100).toFixed(1)+"%/ปี:<br>เงินที่ใส่เอง "+fmt(put)+" → กลายเป็น <b style=\"color:var(--green)\">"+fmt(fv)+"</b><br>ดอกเบี้ยทบต้นทำงานให้ฟรี: <b>"+fmt(fv-put)+"</b> ("+((fv/put-1)*100).toFixed(0)+"% ของเงินที่ใส่)";
+  }else{
+    if(!P||r<=0||!M){el.textContent="กรอกยอดหนี้ ดอกเบี้ย และยอดจ่าย/เดือน";return}
+    let B=P,months=0,intSum=0;
+    if(M<=B*r/12){el.innerHTML="<span style=\"color:var(--red)\">⚠ จ่าย "+fmt(M)+"/เดือน น้อยกว่าดอกเบี้ยที่เกิด ("+fmt(B*r/12)+"/เดือน) — หนี้ก้อนนี้ไม่มีวันหมด ต้องเพิ่มยอดจ่ายหรือเจรจาลดดอกเบี้ย</span>";return}
+    while(B>0.5&&months<600){const it=B*r/12;intSum+=it;B=B+it-M;months++}
+    el.innerHTML="หนี้ "+fmt(P)+" ที่ดอก "+(r*100).toFixed(1)+"%/ปี จ่าย "+fmt(M)+"/เดือน:<br>หมดใน <b>"+Math.floor(months/12)+" ปี "+(months%12)+" เดือน</b> · ดอกเบี้ยที่จ่ายทิ้งรวม <b style=\"color:var(--red)\">"+fmt(intSum)+"</b><br><span style=\"color:var(--muted)\">ลองเพิ่มยอดจ่ายดู แล้วเทียบดอกเบี้ยที่ประหยัดได้ — นี่คือผลตอบแทนการันตี</span>";
+  }
+}
+function startupPopup(){
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem("mp_popup_date")===today)return;
+    const items=[];
+    disciplineChecks().forEach(function(c){if(!c.ok)items.push("⚠ "+c.text)});
+    D.portfolio.forEach(function(p){const c=cvTHB(p),v=mvTHB(p);
+      if(c>0&&Number(p.last)>0){const chg=(v-c)/c*100;
+        if(chg>=D.rules.tp)items.push("🎯 "+p.ticker+" ถึงเป้าขาย (+"+chg.toFixed(1)+"%) — ตามกติกา TP");
+        else if(chg<=-D.rules.sl)items.push("⛔ "+p.ticker+" หลุด Stop ("+chg.toFixed(1)+"%)")}});
+    if(items.length){
+      document.getElementById("alert-modal-body").innerHTML=items.map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+x+"</div>"}).join("");
+      document.getElementById("alert-modal").classList.remove("hidden");
+      localStorage.setItem("mp_popup_date",today);
+    }
+  }catch(e){}
+}
+let prY=null;
+document.addEventListener("touchstart",function(e){prY=(window.scrollY<=0)?e.touches[0].clientY:null},{passive:true});
+document.addEventListener("touchmove",function(e){
+  if(prY!==null&&e.touches[0].clientY-prY>110){prY=null;
+    const el=document.getElementById("today");if(el)el.textContent="↻ กำลังรีเฟรช...";
+    if(D.syncUrl){initSync().then(function(){renderAll()})}else renderAll();
+  }
+},{passive:true});
+initInputs();renderAll();renderTC();renderDL();renderCP();initSync();startupPopup();
 </script>
 </body>
 </html>
