@@ -75,6 +75,7 @@ label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
 nav button{flex:1;background:none;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px}
 nav button.on{color:var(--navy);font-weight:700}
+nav button.on .chip{box-shadow:0 0 0 2.5px var(--gold)}
 nav .chip{width:34px;height:34px;border-radius:11px}
 .pill{font-size:11px;padding:2.5px 9px;border-radius:999px;display:inline-block;font-weight:600}
 .hidden{display:none!important}
@@ -365,13 +366,17 @@ td.num,th.num{text-align:right}
       <div><label>ประเภท</label><select id="cf-kind" onchange="cfKindChange()"><option value="exp">รายจ่าย</option><option value="inc">รายรับ</option></select></div>
     </div>
     <label>หมวด</label><select id="cf-cat" onchange="cfCatChange()"></select>
+    <div class="grid2">
+      <div><label id="cf-src-label">ชำระจาก</label><select id="cf-src"></select></div>
+      <div id="cf-debt-wrap" class="hidden"><label>โปะหนี้ก้อนไหน (ตัดยอดหนี้ให้)</label><select id="cf-debttarget"></select></div>
+    </div>
     <div id="cf-need-wrap"><label>ลักษณะ</label><select id="cf-need"><option>จำเป็น</option><option>ฟุ่มเฟือย</option></select></div>
     <label>จำนวนเงิน (บาท)</label><input id="cf-amount" type="number" placeholder="120">
     <label>บันทึกย่อ (ไม่บังคับ)</label><input id="cf-note" placeholder="เช่น ข้าวเที่ยง">
     <button class="btn-primary" style="width:100%;margin-top:12px" onclick="addTxn()">บันทึก</button>
   </div>
   <div class="card">
-    <div class="row"><span class="small"><b>สรุปเดือนนี้</b></span><span class="small" style="color:var(--muted)" id="cf-mo-label"></span></div>
+    <div class="row"><span class="small"><b>สรุปเดือน</b></span><input type="month" id="cf-viewmonth" style="width:auto;padding:6px 10px;font-size:13px" onchange="renderCashflow()"></div>
     <div class="row" style="margin-top:8px">
       <div><div class="metric-label">รายรับ</div><div style="font-size:17px;font-weight:800;color:var(--green)" id="cf-mo-inc">—</div></div>
       <div><div class="metric-label">รายจ่าย</div><div style="font-size:17px;font-weight:800;color:var(--red)" id="cf-mo-exp">—</div></div>
@@ -384,7 +389,7 @@ td.num,th.num{text-align:right}
   </div>
   <div class="section-title">รายจ่ายตามหมวด (เดือนนี้)</div>
   <div class="card" id="cf-cats"></div>
-  <div class="section-title">รายการล่าสุด</div>
+  <div class="section-title">รายการทั้งหมดในเดือนที่เลือก</div>
   <div class="card" id="cf-recent"></div>
 </div>
 
@@ -439,6 +444,43 @@ td.num,th.num{text-align:right}
     <label>ผลตอบแทนคาดหวังต่อปี (%)</label>
     <input id="sc-return" type="number" value="10" step="0.5" oninput="renderScenario()">
     <div id="sc-result" style="margin-top:12px"></div>
+  </div>
+  <div class="section-title">เครื่องคิดกำไรซื้อ-ขายหุ้นไทย</div>
+  <div class="card">
+    <div class="grid2">
+      <div><label>ราคาซื้อ</label><input id="tc-buy" type="number" step="0.01" oninput="renderTC()"></div>
+      <div><label>ราคาขาย (เป้า)</label><input id="tc-sell" type="number" step="0.01" oninput="renderTC()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>จำนวนหุ้น</label><input id="tc-qty" type="number" oninput="renderTC()"></div>
+      <div><label>ค่าธรรมเนียมต่อขา (%)</label><input id="tc-fee" type="number" step="0.001" value="0.18" oninput="renderTC()"></div>
+    </div>
+    <div id="tc-result" class="small" style="margin-top:8px;color:var(--muted)">กรอกราคาซื้อ-ขายและจำนวนหุ้น</div>
+  </div>
+  <div class="section-title">ผลกระทบ Dilution (เพิ่มทุน/วอร์แรนต์)</div>
+  <div class="card">
+    <div class="grid2">
+      <div><label>หุ้นเดิมทั้งหมด (ล้านหุ้น)</label><input id="dl-old" type="number" oninput="renderDL()"></div>
+      <div><label>หุ้นใหม่ที่เพิ่ม (ล้านหุ้น)</label><input id="dl-new" type="number" oninput="renderDL()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>ราคาตลาดปัจจุบัน</label><input id="dl-p" type="number" step="0.01" oninput="renderDL()"></div>
+      <div><label>ราคาขายหุ้นเพิ่มทุน (ถ้ามี)</label><input id="dl-pn" type="number" step="0.01" oninput="renderDL()"></div>
+    </div>
+    <div id="dl-result" class="small" style="margin-top:8px;color:var(--muted)">กรอกจำนวนหุ้นเดิมและหุ้นใหม่</div>
+  </div>
+  <div class="section-title">ดอกเบี้ยทบต้น — พลังสองด้าน</div>
+  <div class="card">
+    <label>โหมด</label><select id="cp-mode" onchange="renderCP()"><option value="inv">ลงทุน: เงินโตเป็นเท่าไหร่</option><option value="debt">หนี้: ดอกกินเท่าไหร่ อีกกี่เดือนหมด</option></select>
+    <div class="grid2">
+      <div><label>เงินต้น / ยอดหนี้ (บาท)</label><input id="cp-p" type="number" oninput="renderCP()"></div>
+      <div><label>เติม / จ่ายต่อเดือน (บาท)</label><input id="cp-m" type="number" oninput="renderCP()"></div>
+    </div>
+    <div class="grid2">
+      <div><label>ดอกเบี้ย (%/ปี)</label><input id="cp-r" type="number" step="0.1" oninput="renderCP()"></div>
+      <div><label>ระยะเวลา (ปี — เฉพาะโหมดลงทุน)</label><input id="cp-y" type="number" value="10" oninput="renderCP()"></div>
+    </div>
+    <div id="cp-result" class="small" style="margin-top:8px;color:var(--muted)">กรอกตัวเลขเพื่อดูพลังของดอกเบี้ยทบต้น</div>
   </div>
   <div class="section-title">คำนวณต้นทุนซื้อหุ้น US ผ่าน Dime</div>
   <div class="card">
@@ -554,6 +596,13 @@ td.num,th.num{text-align:right}
   <button id="nav-cashflow" onclick="showPage('cashflow')"><span class="chip" style="background:var(--amber-bg);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>รับ-จ่าย</button>
   <button id="nav-more" onclick="showPage('more')"><span class="chip" style="background:#eef1f8;color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>อื่นๆ</button>
 </nav>
+<div id="alert-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,25,60,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:20px;max-height:80vh;overflow:auto">
+    <div style="font-weight:800;color:var(--navy);font-size:16px">🔔 แจ้งเตือนสำคัญวันนี้</div>
+    <div id="alert-modal-body" style="font-size:13.5px;line-height:1.8;margin-top:10px"></div>
+    <button class="btn-primary" style="width:100%;margin-top:14px" onclick="document.getElementById('alert-modal').classList.add('hidden')">รับทราบ</button>
+  </div>
+</div>
 
 <script>
 const LS_KEY='millionpath_v1';
@@ -587,7 +636,88 @@ const SAMPLE={
 let D=load();
 function normalize(d){d.assets=d.assets||[];d.debts=d.debts||[];d.portfolio=d.portfolio||[];d.txns=d.txns||[];d.trades=d.trades||[];d.divs=d.divs||[];d.snaps=d.snaps||[];d.vals=d.vals||[];d.kb=d.kb||{};d.tax=d.tax||{year:2026,income:0,withheld:0,deductions:[]};d.advice=d.advice||{text:"",date:""};d.usdthb=d.usdthb||36.5;d.rules=Object.assign({maxPos:20,maxSat:30,risk:2,tp:25,sl:10},d.rules||{});d.constitution=d.constitution||DEFAULT_RULES.slice();d.sellPlan=d.sellPlan||{deadline:'2026-09-02',startDate:'2026-08-03',stops:{MEGA:36.10,COM7:28.98}};if(d.minDebt===undefined)d.minDebt=null;return d}
 function load(){try{const s=localStorage.getItem(LS_KEY);return normalize(s?JSON.parse(s):structuredClone(SAMPLE))}catch(e){return normalize(structuredClone(SAMPLE))}}
-function save(){localStorage.setItem(LS_KEY,JSON.stringify(D));renderAll()}
+let pushTimer=null;
+function save(){D.updatedAt=Date.now();localStorage.setItem(LS_KEY,JSON.stringify(D));renderAll();scheduleAutoPush()}
+function scheduleAutoPush(){if(!D.syncUrl)return;clearTimeout(pushTimer);pushTimer=setTimeout(autoPush,4000)}
+async function autoPush(){try{await fetch(D.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(D)});const el=document.getElementById("sync-status");if(el)el.textContent="☁ ซิงก์อัตโนมัติแล้ว "+new Date().toLocaleTimeString("th-TH")}catch(e){}}
+async function initSync(){
+  if(!D.syncUrl)return;
+  try{
+    const r=await fetch(D.syncUrl+"?action=load");const j=await r.json();
+    if(j&&!j.empty&&!j.error){
+      if((j.updatedAt||0)>(D.updatedAt||0)){const url=D.syncUrl;D=normalize(j);if(!D.syncUrl)D.syncUrl=url;localStorage.setItem(LS_KEY,JSON.stringify(D));function renderTC(){
+  const el=document.getElementById("tc-result");if(!el)return;
+  const b=Number(document.getElementById("tc-buy").value||0),s=Number(document.getElementById("tc-sell").value||0);
+  const q=Number(document.getElementById("tc-qty").value||0),f=Number(document.getElementById("tc-fee").value||0)/100;
+  if(!b||!q){el.textContent="กรอกราคาซื้อ-ขายและจำนวนหุ้น";return}
+  const cost=b*q*(1+f);
+  const beSell=b*(1+f)/(1-f);
+  let out="ต้นทุนรวม (รวมค่าธรรมเนียม): <b>"+fmt(cost)+"</b><br>ราคาขายเท่าทุน: <b>"+beSell.toFixed(2)+"</b> (ต้องขึ้น "+((beSell/b-1)*100).toFixed(2)+"%)";
+  if(s>0){const proc=s*q*(1-f);const pf2=proc-cost;
+    out+="<br>ขายที่ "+s+": ได้สุทธิ "+fmt(proc)+" → <b style=\"color:"+(pf2>=0?"var(--green)":"var(--red)")+"\">"+(pf2>=0?"กำไร +":"ขาดทุน −")+Math.abs(Math.round(pf2)).toLocaleString()+" บาท ("+(pf2/cost*100).toFixed(2)+"%)</b>"}
+  el.innerHTML=out;
+}
+function renderDL(){
+  const el=document.getElementById("dl-result");if(!el)return;
+  const o=Number(document.getElementById("dl-old").value||0),n=Number(document.getElementById("dl-new").value||0);
+  const p=Number(document.getElementById("dl-p").value||0),pn=Number(document.getElementById("dl-pn").value||0);
+  if(!o||!n){el.textContent="กรอกจำนวนหุ้นเดิมและหุ้นใหม่";return}
+  const dil=n/(o+n);
+  let out="สัดส่วนความเป็นเจ้าของถูกลด (Dilution): <b style=\"color:var(--red)\">−"+(dil*100).toFixed(1)+"%</b> — กำไรต่อหุ้น (EPS) ลดลงเท่ากันถ้ากำไรรวมเท่าเดิม<br><span style=\"color:var(--muted)\">สูตร: หุ้นใหม่ ÷ (หุ้นเดิม + หุ้นใหม่) = "+n+" ÷ "+(o+n)+"</span>";
+  if(p>0&&pn>0){const terp=(o*p+n*pn)/(o+n);
+    out+="<br>ราคาทฤษฎีหลังเพิ่มทุน (TERP): <b>"+terp.toFixed(2)+"</b> ("+((terp/p-1)*100).toFixed(1)+"% จากราคาปัจจุบัน)<br><span style=\"color:var(--muted)\">สูตร: (หุ้นเดิม×ราคาตลาด + หุ้นใหม่×ราคาเพิ่มทุน) ÷ หุ้นทั้งหมด — ยิ่งขายหุ้นใหม่ถูกกว่าตลาดมาก ราคายิ่งถูกกดลง</span>"}
+  el.innerHTML=out;
+}
+function renderCP(){
+  const el=document.getElementById("cp-result");if(!el)return;
+  const mode=document.getElementById("cp-mode").value;
+  const P=Number(document.getElementById("cp-p").value||0),M=Number(document.getElementById("cp-m").value||0);
+  const r=Number(document.getElementById("cp-r").value||0)/100,Y=Number(document.getElementById("cp-y").value||0);
+  if(!P&&!M){el.textContent="กรอกตัวเลขเพื่อดูพลังของดอกเบี้ยทบต้น";return}
+  if(mode==="inv"){
+    if(!Y||r<=0){el.textContent="กรอกดอกเบี้ยและระยะเวลา";return}
+    const i=r/12,n=Y*12;
+    const fv=P*Math.pow(1+i,n)+(i>0?M*((Math.pow(1+i,n)-1)/i):M*n);
+    const put=P+M*n;
+    el.innerHTML="ลงทุน "+Y+" ปี ที่ "+(r*100).toFixed(1)+"%/ปี:<br>เงินที่ใส่เอง "+fmt(put)+" → กลายเป็น <b style=\"color:var(--green)\">"+fmt(fv)+"</b><br>ดอกเบี้ยทบต้นทำงานให้ฟรี: <b>"+fmt(fv-put)+"</b> ("+((fv/put-1)*100).toFixed(0)+"% ของเงินที่ใส่)";
+  }else{
+    if(!P||r<=0||!M){el.textContent="กรอกยอดหนี้ ดอกเบี้ย และยอดจ่าย/เดือน";return}
+    let B=P,months=0,intSum=0;
+    if(M<=B*r/12){el.innerHTML="<span style=\"color:var(--red)\">⚠ จ่าย "+fmt(M)+"/เดือน น้อยกว่าดอกเบี้ยที่เกิด ("+fmt(B*r/12)+"/เดือน) — หนี้ก้อนนี้ไม่มีวันหมด ต้องเพิ่มยอดจ่ายหรือเจรจาลดดอกเบี้ย</span>";return}
+    while(B>0.5&&months<600){const it=B*r/12;intSum+=it;B=B+it-M;months++}
+    el.innerHTML="หนี้ "+fmt(P)+" ที่ดอก "+(r*100).toFixed(1)+"%/ปี จ่าย "+fmt(M)+"/เดือน:<br>หมดใน <b>"+Math.floor(months/12)+" ปี "+(months%12)+" เดือน</b> · ดอกเบี้ยที่จ่ายทิ้งรวม <b style=\"color:var(--red)\">"+fmt(intSum)+"</b><br><span style=\"color:var(--muted)\">ลองเพิ่มยอดจ่ายดู แล้วเทียบดอกเบี้ยที่ประหยัดได้ — นี่คือผลตอบแทนการันตี</span>";
+  }
+}
+function startupPopup(){
+  try{
+    const today=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem("mp_popup_date")===today)return;
+    const items=[];
+    disciplineChecks().forEach(function(c){if(!c.ok)items.push("⚠ "+c.text)});
+    D.portfolio.forEach(function(p){const c=cvTHB(p),v=mvTHB(p);
+      if(c>0&&Number(p.last)>0){const chg=(v-c)/c*100;
+        if(chg>=D.rules.tp)items.push("🎯 "+p.ticker+" ถึงเป้าขาย (+"+chg.toFixed(1)+"%) — ตามกติกา TP");
+        else if(chg<=-D.rules.sl)items.push("⛔ "+p.ticker+" หลุด Stop ("+chg.toFixed(1)+"%)")}});
+    if(items.length){
+      document.getElementById("alert-modal-body").innerHTML=items.map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+x+"</div>"}).join("");
+      document.getElementById("alert-modal").classList.remove("hidden");
+      localStorage.setItem("mp_popup_date",today);
+    }
+  }catch(e){}
+}
+let prY=null;
+document.addEventListener("touchstart",function(e){prY=(window.scrollY<=0)?e.touches[0].clientY:null},{passive:true});
+document.addEventListener("touchmove",function(e){
+  if(prY!==null&&e.touches[0].clientY-prY>110){prY=null;
+    const el=document.getElementById("today");if(el)el.textContent="↻ กำลังรีเฟรช...";
+    if(D.syncUrl){initSync().then(function(){renderAll()})}else renderAll();
+  }
+},{passive:true});
+initInputs();renderAll();renderTC();renderDL();renderCP();initSync();startupPopup();const el=document.getElementById("sync-status");if(el)el.textContent="⬇ โหลดข้อมูลล่าสุดจากคลาวด์อัตโนมัติแล้ว"}
+      else if((D.updatedAt||0)>(j.updatedAt||0))autoPush();
+    }
+  }catch(e){}
+}
 const fmt=n=>'฿'+Math.round(n).toLocaleString('th-TH');
 const pct=n=>(n*100).toFixed(1)+'%';
 
@@ -1033,85 +1163,121 @@ function monthStats(mo){
   (D.txns||[]).forEach(t=>{if(t.date&&t.date.startsWith(mo)){if(t.kind==='inc')inc+=t.amount;else{exp+=t.amount;if(t.need==='ฟุ่มเฟือย')lux+=t.amount}}});
   return {inc,exp,lux};
 }
+function monthShift(mo,delta){const p=mo.split("-").map(Number);const d=new Date(p[0],p[1]-1+delta,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function cfKindChange(){
-  const kind=document.getElementById('cf-kind').value;
-  const sel=document.getElementById('cf-cat');
-  const cats=kind==='exp'?Object.keys(EXP_CATS):INC_CATS;
-  sel.innerHTML=cats.map(c=>'<option>'+c+'</option>').join('');
-  document.getElementById('cf-need-wrap').classList.toggle('hidden',kind!=='exp');
-  cfCatChange();
+  const kind=document.getElementById("cf-kind").value;
+  const sel=document.getElementById("cf-cat");
+  const cats=kind==="exp"?Object.keys(EXP_CATS):INC_CATS;
+  sel.innerHTML=cats.map(function(c){return "<option>"+c+"</option>"}).join("");
+  document.getElementById("cf-need-wrap").classList.toggle("hidden",kind!=="exp");
+  document.getElementById("cf-src-label").textContent=kind==="exp"?"ชำระจาก":"เงินเข้าบัญชี";
+  cfSrcFill();cfCatChange();
+}
+function cfSrcFill(){
+  const kind=document.getElementById("cf-kind").value;
+  const sel=document.getElementById("cf-src");if(!sel)return;
+  const LIQ=["เงินสด","เงินฝากออมทรัพย์","เงินฝากประจำ"];
+  let opts='<option value="">ไม่ระบุ / เงินสดนอกระบบ</option>';
+  D.assets.forEach(function(a,i){if(LIQ.indexOf(a.type)>=0)opts+='<option value="a:'+i+'">'+a.name+" ("+fmt(a.value)+")</option>"});
+  if(kind==="exp")D.debts.forEach(function(d,i){if(d.type==="บัตรเครดิต"||d.type==="สินเชื่อส่วนบุคคล")opts+='<option value="d:'+i+'">💳 '+d.name+" (รูดบัตร)</option>"});
+  sel.innerHTML=opts;
 }
 function cfCatChange(){
-  const kind=document.getElementById('cf-kind').value;
-  if(kind==='exp')document.getElementById('cf-need').value=EXP_CATS[document.getElementById('cf-cat').value]||'จำเป็น';
+  const kind=document.getElementById("cf-kind").value;
+  if(kind==="exp")document.getElementById("cf-need").value=EXP_CATS[document.getElementById("cf-cat").value]||"จำเป็น";
+  const isDebtPay=kind==="exp"&&document.getElementById("cf-cat").value==="ผ่อนหนี้";
+  const w=document.getElementById("cf-debt-wrap");
+  w.classList.toggle("hidden",!isDebtPay);
+  if(isDebtPay)document.getElementById("cf-debttarget").innerHTML='<option value="">— เลือกหนี้ (ไม่เลือก = ไม่ตัดยอด)</option>'+D.debts.map(function(d,i){return '<option value="'+i+'">'+d.name+" ("+fmt(d.balance)+")</option>"}).join("");
 }
 function addTxn(){
-  const date=document.getElementById('cf-date').value;
-  const amount=Number(document.getElementById('cf-amount').value||0);
-  if(!date||!amount)return alert('กรอกวันที่และจำนวนเงิน');
-  const kind=document.getElementById('cf-kind').value;
-  D.txns.push({date,kind,cat:document.getElementById('cf-cat').value,
-    need:kind==='exp'?document.getElementById('cf-need').value:'',
-    amount,note:document.getElementById('cf-note').value.trim()});
+  const date=document.getElementById("cf-date").value;
+  const amount=Number(document.getElementById("cf-amount").value||0);
+  if(!date||!amount)return alert("กรอกวันที่และจำนวนเงิน");
+  const kind=document.getElementById("cf-kind").value;
+  const cat=document.getElementById("cf-cat").value;
+  const srcVal=document.getElementById("cf-src").value;
+  let srcLabel="";
+  if(kind==="exp"){
+    if(srcVal.indexOf("a:")===0){const a=D.assets[Number(srcVal.slice(2))];if(a){a.value-=amount;srcLabel=a.name;if(a.value<0)alert("⚠ บัญชี "+a.name+" ติดลบ "+fmt(a.value)+" — ตรวจยอดจริงด้วย")}}
+    else if(srcVal.indexOf("d:")===0){const d=D.debts[Number(srcVal.slice(2))];if(d){d.balance+=amount;srcLabel="💳 "+d.name;alert("💳 รูดบัตร "+d.name+" +"+fmt(amount)+" → ยอดหนี้เป็น "+fmt(d.balance)+"\n\n⚠ กติกาข้อ 1: ห้ามก่อหนี้ใหม่ — ถ้าจำเป็นต้องรูด อย่าลืมจ่ายคืนเต็มจำนวนก่อนดอกเดิน")}}
+    if(cat==="ผ่อนหนี้"){const ti=document.getElementById("cf-debttarget").value;
+      if(ti!==""){const d=D.debts[Number(ti)];const before=d.balance;d.balance=Math.max(0,d.balance-amount);
+        if(d.balance===0&&before>0)alert("🏆 ปิดหนี้ "+d.name+" สำเร็จ!! สุดยอดมาก\nอย่าลืมกติกาข้อ 5: โทรปิดบัตร/บัญชีนี้ถาวรวันนี้เลย เป็นพิธีฉลอง");
+        else alert("✓ โปะ "+d.name+" -"+fmt(amount)+" → คงเหลือ "+fmt(d.balance))}}
+  }else{
+    if(srcVal.indexOf("a:")===0){const a=D.assets[Number(srcVal.slice(2))];if(a){a.value+=amount;srcLabel=a.name}}
+  }
+  D.txns.push({date,kind,cat,need:kind==="exp"?document.getElementById("cf-need").value:"",amount,note:document.getElementById("cf-note").value.trim(),src:srcLabel});
   D.sample=false;
-  document.getElementById('cf-amount').value='';document.getElementById('cf-note').value='';
+  document.getElementById("cf-amount").value="";document.getElementById("cf-note").value="";
   save();
 }
-function delTxn(i){D.txns.splice(i,1);D.sample=false;save()}
+function delTxn(i){if(confirm("ลบรายการนี้? (ยอดหนี้/ทรัพย์สินที่เคยถูกปรับจะไม่ย้อนกลับอัตโนมัติ — ปรับเองถ้าจำเป็น)")){D.txns.splice(i,1);D.sample=false;save()}}
 function renderCashflow(){
-  const mo=todayMonth(),ms=monthStats(mo),pm=monthStats(prevMonth());
-  document.getElementById('cf-mo-label').textContent=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
-  document.getElementById('cf-mo-inc').textContent=fmt(ms.inc);
-  document.getElementById('cf-mo-exp').textContent=fmt(ms.exp);
+  const vmEl=document.getElementById("cf-viewmonth");
+  const mo=(vmEl&&vmEl.value)||todayMonth();
+  const pmKey=monthShift(mo,-1);
+  const ms=monthStats(mo),pm=monthStats(pmKey);
+  document.getElementById("cf-mo-inc").textContent=fmt(ms.inc);
+  document.getElementById("cf-mo-exp").textContent=fmt(ms.exp);
   const left=ms.inc-ms.exp;
-  const l=document.getElementById('cf-mo-left');l.textContent=fmt(left);l.style.color=left>=0?'var(--green)':'var(--red)';
+  const l=document.getElementById("cf-mo-left");l.textContent=fmt(left);l.style.color=left>=0?"var(--green)":"var(--red)";
   const luxPct=ms.exp>0?ms.lux/ms.exp:0;
-  document.getElementById('cf-lux-bar').style.width=(luxPct*100)+'%';
-  document.getElementById('cf-lux-note').textContent=ms.exp>0?('ฟุ่มเฟือย '+fmt(ms.lux)+' ('+pct(luxPct)+' ของรายจ่าย'+(luxPct>0.25?' — สูงไป ลองตั้งเป้าไม่เกิน 20-25%':'')+')'):'';
-  const tr=document.getElementById('cf-trend');
+  document.getElementById("cf-lux-bar").style.width=(luxPct*100)+"%";
+  document.getElementById("cf-lux-note").textContent=ms.exp>0?("ฟุ่มเฟือย "+fmt(ms.lux)+" ("+pct(luxPct)+" ของรายจ่าย"+(luxPct>0.25?" — สูงไป เป้าไม่เกิน 20-25%":"")+")"):"";
+  const tr=document.getElementById("cf-trend");
   if(pm.exp>0&&ms.exp>0){const diff=(ms.exp-pm.exp)/pm.exp;
-    tr.innerHTML='เทรนด์: รายจ่ายเดือนนี้ <b style="color:'+(diff>0?'var(--red)':'var(--green)')+'">'+(diff>0?'+':'')+pct(diff)+'</b> เทียบเดือนก่อน ('+fmt(pm.exp)+')';
-  }else tr.textContent='';
+    tr.innerHTML="เทรนด์: รายจ่ายเดือนนี้ <b style=\"color:"+(diff>0?"var(--red)":"var(--green)")+"\">"+(diff>0?"+":"")+pct(diff)+"</b> เทียบเดือนก่อน ("+fmt(pm.exp)+")";
+  }else tr.textContent="";
   const agg={};
-  D.txns.forEach(t=>{if(t.kind==='exp'&&t.date.startsWith(mo))agg[t.cat]=(agg[t.cat]||0)+t.amount});
-  const cats=Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+  D.txns.forEach(function(t){if(t.kind==="exp"&&t.date.indexOf(mo)===0)agg[t.cat]=(agg[t.cat]||0)+t.amount});
+  const cats=Object.entries(agg).sort(function(a,b){return b[1]-a[1]});
   const max=cats.length?cats[0][1]:1;
-  document.getElementById('cf-cats').innerHTML=cats.length?cats.slice(0,8).map(([c,v])=>{
-    const lux=EXP_CATS[c]==='ฟุ่มเฟือย';
-    return `<div style="padding:6px 0"><div class="row small"><span>${c} ${lux?'<span class="pill" style="background:var(--amber-bg);color:var(--amber)">ฟุ่มเฟือย</span>':''}</span><b>${fmt(v)}</b></div><div class="bar" style="margin:4px 0 0"><div style="background:${lux?'var(--amber)':'var(--navy2)'};width:${Math.max(3,v/max*100)}%"></div></div></div>`;
-  }).join(''):'<div class="placeholder">ยังไม่มีรายจ่ายเดือนนี้</div>';
-  const rows=D.txns.map((t,i)=>({...t,_i:i})).sort((a,b)=>a.date<b.date?1:-1).slice(0,15);
-  document.getElementById('cf-recent').innerHTML=rows.length?rows.map(t=>{
-    const inc=t.kind==='inc';
-    return `<div class="list-item"><span><span class="small" style="color:var(--muted)">${t.date.slice(5)}</span> ${t.cat}${t.note?' <span class="small" style="color:var(--muted)">'+t.note+'</span>':''} ${t.need==='ฟุ่มเฟือย'?'<span class="pill" style="background:var(--amber-bg);color:var(--amber)">ฟ</span>':''}</span><span style="color:${inc?'var(--green)':'var(--red)'};font-weight:700">${inc?'+':'−'}${fmt(t.amount).slice(1)} <button class="btn-danger btn-sm" style="margin-left:4px" onclick="delTxn(${t._i})">ลบ</button></span></div>`;
-  }).join(''):'<div class="placeholder">ยังไม่มีรายการ — เริ่มบันทึกวันนี้เลย ใช้เวลาไม่ถึง 10 วินาทีต่อรายการ</div>';
+  document.getElementById("cf-cats").innerHTML=cats.length?cats.slice(0,8).map(function(e){
+    const lux=EXP_CATS[e[0]]==="ฟุ่มเฟือย";
+    return '<div style="padding:6px 0"><div class="row small"><span>'+e[0]+(lux?' <span class="pill" style="background:var(--amber-bg);color:var(--amber)">ฟุ่มเฟือย</span>':"")+"</span><b>"+fmt(e[1])+"</b></div><div class=\"bar\" style=\"margin:4px 0 0\"><div style=\"background:"+(lux?"var(--amber)":"var(--navy2)")+";width:"+Math.max(3,e[1]/max*100)+"%\"></div></div></div>";
+  }).join(""):'<div class="placeholder">ไม่มีรายจ่ายในเดือนนี้</div>';
+  const rows=D.txns.map(function(t,i){t=Object.assign({},t);t._i=i;return t}).filter(function(t){return t.date.indexOf(mo)===0}).sort(function(a,b){return a.date<b.date?1:(a.date>b.date?-1:b._i-a._i)});
+  document.getElementById("cf-recent").innerHTML=rows.length?rows.map(function(t){
+    const inc=t.kind==="inc";
+    return '<div class="list-item"><span><span class="small" style="color:var(--muted)">'+t.date.slice(5)+"</span> "+t.cat+(t.note?' <span class="small" style="color:var(--muted)">'+t.note+"</span>":"")+(t.src?' <span class="small" style="color:var(--teal)">·'+t.src+"</span>":"")+(t.need==="ฟุ่มเฟือย"?' <span class="pill" style="background:var(--amber-bg);color:var(--amber)">ฟ</span>':"")+"</span><span style=\"color:"+(inc?"var(--green)":"var(--red)")+";font-weight:700\">"+(inc?"+":"−")+fmt(t.amount).slice(1)+' <button class="btn-danger btn-sm" style="margin-left:4px" onclick="delTxn('+t._i+')">ลบ</button></span></div>';
+  }).join(""):'<div class="placeholder">ไม่มีรายการในเดือนนี้ — เลือกเดือนอื่นด้านบนเพื่อดูย้อนหลัง</div>';
 }
 function addTrade(){
-  const date=document.getElementById('t-date').value;
-  const ticker=document.getElementById('t-ticker').value.trim().toUpperCase();
-  const market=document.getElementById('t-market').value;
-  const action=document.getElementById('t-action').value;
-  const price=Number(document.getElementById('t-price').value||0);
-  const qty=Number(document.getElementById('t-qty').value||0);
-  if(!date||!ticker||!price||!qty)return alert('กรอกวันที่ Ticker ราคา และจำนวน');
-  const note=document.getElementById('t-note').value.trim();
-  if(action==='BUY'&&!note&&!confirm('ยังไม่ได้ระบุจุดขาย/Stop loss — บันทึกต่อเลย?'))return;
-  const reason=document.getElementById('t-reason').value;
+  const date=document.getElementById("t-date").value;
+  const ticker=document.getElementById("t-ticker").value.trim().toUpperCase();
+  const market=document.getElementById("t-market").value;
+  const action=document.getElementById("t-action").value;
+  const price=Number(document.getElementById("t-price").value||0);
+  const qty=Number(document.getElementById("t-qty").value||0);
+  if(!date||!ticker||!price||!qty)return alert("กรอกวันที่ Ticker ราคา และจำนวน");
+  const note=document.getElementById("t-note").value.trim();
+  if(action==="BUY"&&!note&&!confirm("ยังไม่ได้ระบุจุดขาย/Stop loss — บันทึกต่อเลย?"))return;
+  const reason=document.getElementById("t-reason").value;
+  const rate=market==="US"?(D.usdthb||36.5):1;
   let pl=null;
-  const pi=D.portfolio.findIndex(p=>p.ticker===ticker&&p.market===market);
-  if(action==='BUY'){
+  const pi=D.portfolio.findIndex(function(p){return p.ticker===ticker&&p.market===market});
+  if(action==="BUY"){
     if(pi>=0){const p=D.portfolio[pi];const tot=p.qty+qty;p.cost=(p.qty*p.cost+qty*price)/tot;p.qty=tot}
-    else D.portfolio.push({ticker,market,qty,cost:price,type:document.getElementById('t-type').value,style:'ยังไม่จัดประเภท',last:''});
+    else D.portfolio.push({ticker:ticker,market:market,qty:qty,cost:price,type:document.getElementById("t-type").value,style:"ยังไม่จัดประเภท",last:""});
+    const ca=D.assets.find(function(a){return a.name==="เงินสดจากการขายหุ้น"});
+    if(ca){ca.value=Math.max(0,ca.value-price*qty*rate)}
   }else{
-    if(pi<0)return alert('ไม่มี '+ticker+' ('+market+') ในพอร์ต');
+    if(pi<0)return alert("ไม่มี "+ticker+" ("+market+") ในพอร์ต");
     const p=D.portfolio[pi];
-    if(qty>p.qty+0.0001)return alert('ขายเกินจำนวนที่ถือ ('+p.qty+' หุ้น)');
+    if(qty>p.qty+0.0001)return alert("ขายเกินจำนวนที่ถือ ("+p.qty+" หุ้น)");
     pl=(price-p.cost)*qty;
     p.qty-=qty;if(p.qty<=0.0001)D.portfolio.splice(pi,1);
+    const net=price*qty*rate*(1-(market==="US"?0.00163:0.0018));
+    let ca=D.assets.find(function(a){return a.name==="เงินสดจากการขายหุ้น"});
+    if(!ca){ca={type:"เงินสด",name:"เงินสดจากการขายหุ้น",value:0};D.assets.push(ca)}
+    ca.value+=net;
+    alert("💰 ขาย "+ticker+" สำเร็จ — เงินสุทธิ ~"+fmt(net)+" เข้าบัญชี \"เงินสดจากการขายหุ้น\" ให้แล้ว\n\nขั้นถัดไปตามแผน: โอนไปโปะหนี้ แล้วบันทึกรายจ่ายหมวด \"ผ่อนหนี้\" เลือกหนี้ก้อนนั้น ระบบจะตัดยอดหนี้ให้อัตโนมัติ");
   }
-  D.trades.push({date,ticker,market,action,price,qty,reason,note,pl});
+  D.trades.push({date:date,ticker:ticker,market:market,action:action,price:price,qty:qty,reason:reason,note:note,pl:pl});
   D.sample=false;
-  document.getElementById('t-ticker').value='';document.getElementById('t-price').value='';document.getElementById('t-qty').value='';document.getElementById('t-note').value='';
+  document.getElementById("t-ticker").value="";document.getElementById("t-price").value="";document.getElementById("t-qty").value="";document.getElementById("t-note").value="";
   save();
 }
 function delTrade(i){if(confirm('ลบรายการนี้? (พอร์ตจะไม่ถูกคำนวณย้อนกลับ — แก้จำนวนหุ้นเองที่หน้าตั้งค่าถ้าจำเป็น)')){D.trades.splice(i,1);D.sample=false;save()}}
@@ -1369,6 +1535,7 @@ function initInputs(){
   document.getElementById('cf-date').value=today;
   document.getElementById('t-date').value=today;
   document.getElementById('dv-date').value=today;
+  const vm=document.getElementById('cf-viewmonth');if(vm&&!vm.value)vm.value=todayMonth();
   document.getElementById('sync-url').value=D.syncUrl||'';
   vMktHint();
   cfKindChange();
