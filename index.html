@@ -159,7 +159,7 @@ td.num,th.num{text-align:right}
       <div class="small" style="color:var(--muted)" id="goal-invest-note"></div>
     </div>
     <div class="card">
-      <div class="row"><span class="small"><b>เงินเหลือเดือนนี้</b></span><span class="small" id="cf-rate"></span></div>
+      <div class="row"><span class="small"><b>รายรับ − รายจ่าย เดือนนี้</b></span><span class="small" id="cf-rate"></span></div>
       <div class="metric-value" style="font-size:21px" id="cf-latest">—</div>
       <div class="small" style="color:var(--muted)" id="cf-home-note">บันทึกรายวันที่เมนู รายรับ-จ่าย</div>
     </div>
@@ -376,6 +376,11 @@ td.num,th.num{text-align:right}
     <div id="cf-need-wrap"><label>ลักษณะ</label><select id="cf-need"><option>จำเป็น</option><option>ฟุ่มเฟือย</option></select></div>
     <label>จำนวนเงิน (บาท)</label><input id="cf-amount" type="number" placeholder="120">
     <label>บันทึกย่อ (ไม่บังคับ)</label><input id="cf-note" placeholder="เช่น ข้าวเที่ยง">
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn-gold btn-sm" type="button" onclick="document.getElementById('cf-photo').click()">📷 สแกนใบเสร็จ (AI)</button>
+      <span class="small" id="scan-status" style="color:var(--teal)"></span>
+    </div>
+    <input type="file" id="cf-photo" class="hidden" accept="image/*" capture="environment" onchange="if(this.files[0])scanReceipt(this.files[0]);this.value=''">
     <button class="btn-primary" style="width:100%;margin-top:12px" onclick="addTxn()">บันทึก</button>
   </div>
   <div class="card">
@@ -701,7 +706,8 @@ function renderHome(){
   document.getElementById('cf-latest').textContent=(ms.inc||ms.exp)?fmt(left):'—';
   document.getElementById('cf-latest').style.color=left>=0?'var(--green)':'var(--red)';
   document.getElementById('cf-rate').textContent=ms.inc>0?('ออมได้ '+pct(left/ms.inc)):'';
-  document.getElementById('cf-home-note').textContent=ms.exp>0?('ฟุ่มเฟือย '+pct(ms.lux/ms.exp)+' ของรายจ่ายเดือนนี้'):'บันทึกรายวันที่เมนู รายรับ-จ่าย';
+  const dpay=D.txns.filter(function(t){return t.kind==='exp'&&t.cat==='ผ่อนหนี้'&&t.date.indexOf(todayMonth())===0}).reduce(function(s,t){return s+t.amount},0);
+  document.getElementById('cf-home-note').textContent=ms.exp>0?('ฟุ่มเฟือย '+pct(ms.lux/ms.exp)+(dpay>0?' · รวมโปะ/ผ่อนหนี้ '+fmt(dpay)+' (ส่วนนี้คือการออม ไม่ใช่เงินหาย)':'')):'บันทึกรายวันที่เมนู รายรับ-จ่าย · ไม่ใช่ยอดเงินสด — เงินสดดูที่ทรัพย์สิน';
   const t=taxCalc();
   document.getElementById('tax-refund-home').textContent=t?fmt(Math.max(0,t.refund)):'—';
   document.getElementById('tax-note-home').textContent=t?(t.refund>=0?'อย่าลืมยื่นขอคืนต้นปีถัดไป':'อาจต้องจ่ายเพิ่ม '+fmt(-t.refund)):'กรอกข้อมูลที่เมนูภาษี';
@@ -776,8 +782,15 @@ function renderNWHist(nw){
   if(D.snaps.length>12)D.snaps=D.snaps.slice(-12);
   localStorage.setItem(LS_KEY,JSON.stringify(D));
   const max=Math.max(...D.snaps.map(x=>Math.abs(x.nw)),1);
-  document.getElementById('nw-hist').innerHTML=D.snaps.map(x=>
-    `<div style="flex:1;text-align:center;min-width:0"><div style="height:${Math.max(4,Math.abs(x.nw)/max*46)}px;background:${x.nw>=0?'var(--navy2)':'var(--red)'};border-radius:4px 4px 0 0" title="${fmt(x.nw)}"></div><div style="font-size:9.5px;color:var(--muted)">${x.month.slice(2).replace('-','/')}</div></div>`).join('');
+  const few=D.snaps.length<6;
+  document.getElementById('nw-hist').innerHTML=D.snaps.map(function(x){
+    const hpx=Math.max(6,Math.abs(x.nw)/max*38);
+    const lab=Math.abs(x.nw)>=1000000?(x.nw/1000000).toFixed(2)+'M':Math.round(x.nw/1000)+'k';
+    return '<div style="flex:'+(few?'0 0 58px':'1')+';text-align:center;min-width:0;align-self:flex-end">'+
+      '<div style="font-size:9.5px;font-weight:700;color:'+(x.nw>=0?'var(--navy2)':'var(--red)')+'">'+lab+'</div>'+
+      '<div style="height:'+hpx+'px;background:'+(x.nw>=0?'var(--navy2)':'var(--red)')+';border-radius:4px 4px 0 0;margin:2px 6px 0" title="'+fmt(x.nw)+'"></div>'+
+      '<div style="font-size:9.5px;color:var(--muted)">'+x.month.slice(5)+'/'+x.month.slice(2,4)+'</div></div>';
+  }).join('');
 }
 
 function renderDebts(){
@@ -1128,6 +1141,37 @@ function cfCatChange(){
   if(isDebtPay){const dsel=document.getElementById("cf-debttarget");const prev=dsel.value;
     dsel.innerHTML='<option value="">— เลือกหนี้ (ไม่เลือก = ไม่ตัดยอด)</option>'+D.debts.map(function(d){return '<option value="'+d.name+'">'+d.name+" ("+fmt(d.balance)+")</option>"}).join("");
     if(prev)dsel.value=prev;if(dsel.selectedIndex<0)dsel.selectedIndex=0}
+}
+function shrinkImg(file){return new Promise(function(res,rej){
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=function(){
+    const mx=1280;const s=Math.min(1,mx/Math.max(img.width,img.height));
+    const w=Math.round(img.width*s),hh=Math.round(img.height*s);
+    const c=document.createElement("canvas");c.width=w;c.height=hh;
+    c.getContext("2d").drawImage(img,0,0,w,hh);
+    URL.revokeObjectURL(url);
+    res(c.toDataURL("image/jpeg",0.85).split(",")[1]);
+  };
+  img.onerror=rej;img.src=url;
+})}
+async function scanReceipt(file){
+  const st=document.getElementById("scan-status");
+  if(!D.syncUrl){st.textContent="✗ ต้องตั้งค่า Sync URL + ตั้ง Gemini Key ใน Code.gs ก่อน (ดูคู่มือ)";return}
+  try{
+    st.textContent="กำลังย่อรูป...";
+    const b64=await shrinkImg(file);
+    st.textContent="🤖 AI กำลังอ่านใบเสร็จ (~5-10 วินาที)...";
+    const r=await fetch(D.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"receipt",image:b64,mime:"image/jpeg"})});
+    const j=await r.json();
+    if(j.error)throw new Error(j.error);
+    document.getElementById("cf-kind").value="exp";cfKindChange();
+    if(j.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(j.date)))document.getElementById("cf-date").value=j.date;
+    if(j.category&&EXP_CATS[j.category]!==undefined){document.getElementById("cf-cat").value=j.category;cfCatChange()}
+    if(j.total)document.getElementById("cf-amount").value=Math.round(Number(j.total)*100)/100;
+    const its=(j.items||[]).map(function(x){return x.desc}).filter(Boolean);
+    document.getElementById("cf-note").value=((j.merchant||"")+(its.length?" — "+its.slice(0,3).join(", ")+(its.length>3?" +"+(its.length-3)+" รายการ":""):"")).slice(0,120);
+    st.innerHTML="✓ อ่านได้: "+(j.merchant||"ใบเสร็จ")+" ยอด ฿"+(j.total||"?")+" หมวด "+(j.category||"-")+" — <b>ตรวจความถูกต้องแล้วกด \"บันทึก\"</b>";
+  }catch(e){st.textContent="✗ อ่านไม่ได้: "+e.message}
 }
 function addTxn(){
   const date=document.getElementById("cf-date").value;
