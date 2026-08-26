@@ -579,6 +579,9 @@ td.num,th.num{text-align:right}
   <div class="section-title">ข้อมูลและ AI</div>
   <div class="card">
     <label>ชื่อของคุณ (แสดงหน้าหลัก)</label><input id="u-name" placeholder="เช่น ทนงศักดิ์" onchange="D.name=this.value.trim();D.sample=false;save()">
+    <label>Gemini API Key — ทำให้สแกนใบเสร็จเร็วขึ้นมาก (ฟรีที่ aistudio.google.com/apikey)</label>
+    <input id="gem-key" placeholder="AIza..." onchange="D.geminiKey=this.value.trim();D.sample=false;save()">
+    <div class="small" style="color:var(--muted)">คีย์จะซิงก์ผ่านคลาวด์ของคุณ ใช้ได้ทุกเครื่อง — ระวัง: ไฟล์ Export JSON จะมีคีย์นี้ อย่าส่งให้ผู้อื่น</div>
     <div class="grid2" style="margin-top:6px">
       <button class="btn-ghost" onclick="exportData()">Export JSON</button>
       <button class="btn-ghost" onclick="document.getElementById('import-file').click()">Import JSON</button>
@@ -1145,24 +1148,58 @@ function cfCatChange(){
 function shrinkImg(file){return new Promise(function(res,rej){
   const img=new Image();const url=URL.createObjectURL(file);
   img.onload=function(){
-    const mx=1280;const s=Math.min(1,mx/Math.max(img.width,img.height));
+    const mx=1024;const s=Math.min(1,mx/Math.max(img.width,img.height));
     const w=Math.round(img.width*s),hh=Math.round(img.height*s);
     const c=document.createElement("canvas");c.width=w;c.height=hh;
     c.getContext("2d").drawImage(img,0,0,w,hh);
     URL.revokeObjectURL(url);
-    res(c.toDataURL("image/jpeg",0.85).split(",")[1]);
+    res(c.toDataURL("image/jpeg",0.72).split(",")[1]);
   };
   img.onerror=rej;img.src=url;
 })}
+function receiptPrompt(){
+  const cats=Object.keys(EXP_CATS).join(", ");
+  return 'อ่านใบเสร็จ/สลิปในรูปนี้ (ไทยหรืออังกฤษ ทุกรูปแบบร้าน รวมลายมือ) ตอบเป็น JSON ล้วนเท่านั้น: {"date":"YYYY-MM-DD (ปีพ.ศ. ให้ลบ 543 เป็นค.ศ. ไม่เจอวันที่ให้ null)","merchant":"ชื่อร้านสั้น","total":ยอดสุทธิที่จ่ายจริงเป็นตัวเลข,"category":"เลือก 1 หมวดจาก: '+cats+'","items":[{"desc":"ชื่อรายการสั้น","amount":ตัวเลข}]} (items ไม่เกิน 6 รายการหลัก)';
+}
+async function fetchTimeout(url,opt,ms){
+  const ctrl=new AbortController();const t=setTimeout(function(){ctrl.abort()},ms);
+  try{const r=await fetch(url,Object.assign({},opt,{signal:ctrl.signal}));clearTimeout(t);return r}
+  catch(e){clearTimeout(t);if(e.name==="AbortError")throw new Error("หมดเวลารอ — เน็ตช้าหรือระบบไม่ตอบ ลองใหม่อีกครั้ง");throw e}
+}
+async function safeJson(r){
+  const txt=await r.text();
+  try{return JSON.parse(txt)}catch(e){throw new Error("ระบบตอบกลับผิดรูปแบบ (โค้ด "+r.status+") — ลองใหม่ หรือตรวจ Deploy เวอร์ชันล่าสุด")}
+}
+async function geminiDirect(b64){
+  const key=D.geminiKey;
+  const list=["gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+  let models=D.geminiModel?[D.geminiModel].concat(list.filter(function(m){return m!==D.geminiModel})):list;
+  const body=JSON.stringify({contents:[{parts:[{text:receiptPrompt()},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{response_mime_type:"application/json",temperature:0}});
+  for(let i=0;i<models.length;i++){
+    const r=await fetchTimeout("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent?key="+key,{method:"POST",headers:{"Content-Type":"application/json"},body:body},25000);
+    if(r.status===200){
+      D.geminiModel=models[i];localStorage.setItem(LS_KEY,JSON.stringify(D));
+      const t=await safeJson(r);
+      return JSON.parse(t.candidates[0].content.parts[0].text);
+    }
+    if(r.status===400||r.status===401||r.status===403)throw new Error("คีย์ไม่ถูกต้องหรือหมดโควตา ("+r.status+") — เช็คที่ aistudio.google.com");
+  }
+  throw new Error("ไม่พบรุ่น Gemini ที่ใช้ได้กับคีย์นี้");
+}
 async function scanReceipt(file){
   const st=document.getElementById("scan-status");
-  if(!D.syncUrl){st.textContent="✗ ต้องตั้งค่า Sync URL + ตั้ง Gemini Key ใน Code.gs ก่อน (ดูคู่มือ)";return}
   try{
     st.textContent="กำลังย่อรูป...";
     const b64=await shrinkImg(file);
-    st.textContent="🤖 AI กำลังอ่านใบเสร็จ (~5-10 วินาที)...";
-    const r=await fetch(D.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"receipt",image:b64,mime:"image/jpeg"})});
-    const j=await r.json();
+    let j;
+    if(D.geminiKey){
+      st.textContent="🤖 AI กำลังอ่าน (โหมดเร็ว ~3-6 วิ)...";
+      j=await geminiDirect(b64);
+    }else if(D.syncUrl){
+      st.textContent="🤖 AI กำลังอ่านผ่าน Backend (~10 วิ — ใส่ Gemini Key ในหน้าตั้งค่าจะเร็วขึ้นมาก)...";
+      const r=await fetchTimeout(D.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"receipt",image:b64,mime:"image/jpeg"})},45000);
+      j=await safeJson(r);
+    }else{st.textContent="✗ ใส่ Gemini API Key ที่หน้าตั้งค่าก่อน (ฟรี 2 นาที)";return}
     if(j.error)throw new Error(j.error);
     document.getElementById("cf-kind").value="exp";cfKindChange();
     if(j.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(j.date)))document.getElementById("cf-date").value=j.date;
@@ -1170,7 +1207,7 @@ async function scanReceipt(file){
     if(j.total)document.getElementById("cf-amount").value=Math.round(Number(j.total)*100)/100;
     const its=(j.items||[]).map(function(x){return x.desc}).filter(Boolean);
     document.getElementById("cf-note").value=((j.merchant||"")+(its.length?" — "+its.slice(0,3).join(", ")+(its.length>3?" +"+(its.length-3)+" รายการ":""):"")).slice(0,120);
-    st.innerHTML="✓ อ่านได้: "+(j.merchant||"ใบเสร็จ")+" ยอด ฿"+(j.total||"?")+" หมวด "+(j.category||"-")+" — <b>ตรวจความถูกต้องแล้วกด \"บันทึก\"</b>";
+    st.innerHTML="✓ อ่านได้: "+(j.merchant||"ใบเสร็จ")+" ยอด ฿"+(j.total||"?")+" หมวด "+(j.category||"-")+" — <b>ตรวจแล้วกด \"บันทึก\"</b>";
   }catch(e){st.textContent="✗ อ่านไม่ได้: "+e.message}
 }
 function addTxn(){
@@ -1525,6 +1562,7 @@ function initInputs(){
   document.getElementById('dv-date').value=today;
   const vm=document.getElementById('cf-viewmonth');if(vm&&!vm.value)vm.value=todayMonth();
   document.getElementById('sync-url').value=D.syncUrl||'';
+  const gk=document.getElementById('gem-key');if(gk)gk.value=D.geminiKey||'';
   vMktHint();
   cfKindChange();
 }
