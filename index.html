@@ -4,49 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f2557">
+<meta name="theme-color" content="#0b0b0d">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f2557'/><path d='M10 46 L26 26 L36 36 L54 14' stroke='%23c9982a' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='54' cy='14' r='5' fill='%23c9982a'/></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d0d0f'/><path d='M10 46 L26 26 L36 36 L54 14' stroke='%23e5484d' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='54' cy='14' r='5' fill='%23ffffff'/></svg>">
 <link rel="apple-touch-icon" href="millionpath-icon.png">
 <title>MillionPath — เส้นทางสู่เงินล้าน</title>
 <style>
 :root{
-  --navy:#0f2557; --navy2:#1b3a7a; --gold:#c9982a; --gold-bg:#fbf3df;
-  --bg:#f5f7fb; --card:#ffffff; --text:#17223b; --muted:#6b7280; --line:#e6e9f0;
-  --accent:#2563eb; --accent-bg:#eff6ff; --green:#0f9d6e; --green-bg:#e6f7f1;
-  --red:#d64545; --red-bg:#fdecec; --amber:#b45309; --amber-bg:#fef3c7;
-  --purple:#7c3aed; --purple-bg:#f3eefe; --teal:#0e8f8f; --teal-bg:#e3f5f5;
+  --navy:#e02d3c; --navy2:#8f1d27; --gold:#ff5a63; --gold-bg:rgba(224,45,60,.14);
+  --bg:#0b0b0d; --card:#17171b; --text:#f4f4f6; --muted:#a1a1aa; --line:rgba(255,255,255,.10);
+  --accent:#ff8a8f; --accent-bg:rgba(224,45,60,.12); --green:#4ade80; --green-bg:rgba(74,222,128,.13);
+  --red:#ff6b6b; --red-bg:rgba(255,107,107,.15); --amber:#fbbf24; --amber-bg:rgba(251,191,36,.14);
+  --purple:#c4b5fd; --purple-bg:rgba(196,181,253,.14); --teal:#5eead4; --teal-bg:rgba(94,234,212,.13);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,'Noto Sans Thai',sans-serif}
 body{background:var(--bg);color:var(--text);min-height:100vh}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(600px 300px at 85% -5%, rgba(201,152,42,.10), transparent 70%),
-    radial-gradient(700px 380px at -10% 100%, rgba(15,37,87,.08), transparent 70%),
-    radial-gradient(rgba(201,152,42,.05) 1px, transparent 1.5px);
+    radial-gradient(600px 300px at 85% -5%, rgba(224,45,60,.22), transparent 70%),
+    radial-gradient(700px 380px at -10% 100%, rgba(224,45,60,.10), transparent 70%),
+    radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.5px);
   background-size:auto,auto,26px 26px}
 #app{display:flex;max-width:1180px;margin:0 auto;min-height:100vh}
 aside{width:230px;flex-shrink:0;padding:22px 14px;display:none;flex-direction:column;gap:4px}
 .logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
-.logo-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:18px}
-.logo b{font-size:17px;color:var(--navy)} .logo .sub{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.logo-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+.logo b{font-size:17px;color:var(--text)} .logo .sub{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .menu-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;border-radius:12px;padding:9px 10px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;font-family:inherit}
-.menu-btn:hover{background:#eef1f8}
+.menu-btn:hover{background:rgba(255,255,255,.06)}
 .menu-btn.on{background:var(--navy);color:#fff}
 .chip{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .chip svg{width:17px;height:17px}
 main{flex:1;min-width:0;padding:0 16px 84px}
 header{padding:18px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{font-size:17px;font-weight:700;color:var(--navy)}
+h1{font-size:17px;font-weight:700;color:var(--text)}
 .subtitle{font-size:12px;color:var(--muted)}
 .page{display:none}
 .page.active{display:block}
 .cols{display:grid;grid-template-columns:1fr;gap:0}
 .card{background:var(--card);border-radius:16px;padding:15px 17px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,37,87,.04)}
 .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 78%);color:#fff;border:none}
-.hero .metric-label{color:#c9d4ee}
+.hero .metric-label{color:rgba(255,255,255,.68)}
 .hero .metric-value{color:#fff}
-.hero .small{color:#c9d4ee}
+.hero .small{color:rgba(255,255,255,.68)}
 .metric-label{font-size:12px;color:var(--muted)}
 .metric-value{font-size:27px;font-weight:800;margin:2px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -57,14 +57,14 @@ h1{font-size:17px;font-weight:700;color:var(--navy)}
 .bar>div{height:100%;border-radius:5px}
 .path-wrap{margin:16px 4px 6px;position:relative}
 .path-track{height:9px;border-radius:6px;background:rgba(255,255,255,.22);position:relative}
-.path-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#e8c96a,var(--gold));position:relative}
-.milestone{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#33477e;border:2.5px solid #5b6f9e;transform:translateX(-50%)}
-.milestone.hit{background:var(--gold);border-color:#f0dfae}
-.milestone-label{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:#c9d4ee;white-space:nowrap}
-.section-title{font-size:14.5px;font-weight:700;margin:16px 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
-.advice{background:var(--gold-bg);border:1px solid #eeddb0}
-.advice .tag{font-size:12px;font-weight:700;color:#8a6410}
-.advice p{font-size:13px;color:#6b4e0c;margin-top:4px;line-height:1.55}
+.path-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),#ffffff);position:relative}
+.milestone{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#4a1e23;border:2.5px solid #96434b;transform:translateX(-50%)}
+.milestone.hit{background:var(--gold);border-color:#ffffff}
+.milestone-label{position:absolute;top:16px;transform:translateX(-50%);font-size:10px;color:rgba(255,255,255,.68);white-space:nowrap}
+.section-title{font-size:14.5px;font-weight:700;margin:16px 0 8px;color:var(--text);display:flex;align-items:center;gap:8px}
+.advice{background:var(--gold-bg);border:1px solid rgba(224,45,60,.3)}
+.advice .tag{font-size:12px;font-weight:700;color:#ff9ba0}
+.advice p{font-size:13px;color:#ffd7d9;margin-top:4px;line-height:1.55}
 .list-item{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;gap:8px}
 .list-item:last-child{border-bottom:none}
 button{border:none;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;font-family:inherit}
@@ -73,11 +73,11 @@ button{border:none;border-radius:10px;padding:10px 14px;font-size:14px;cursor:po
 .btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
 .btn-sm{padding:5px 11px;font-size:12px;border-radius:8px}
 .btn-danger{background:transparent;color:var(--red);border:1px solid var(--red)}
-input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#1e1e23;color:var(--text)}
 label{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,15,18,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
 nav button{flex:1;background:none;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px}
-nav button.on{color:var(--navy);font-weight:700}
+nav button.on{color:#fff;font-weight:700}
 nav button.on .chip{box-shadow:0 0 0 2.5px var(--gold)}
 nav .chip{width:34px;height:34px;border-radius:11px}
 .pill{font-size:11px;padding:2.5px 9px;border-radius:999px;display:inline-block;font-weight:600}
@@ -91,7 +91,7 @@ td.num,th.num{text-align:right}
 .placeholder{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px;line-height:1.7}
 .vrow summary{list-style:none;cursor:pointer}
 .vrow summary::-webkit-details-marker{display:none}
-.vhelp{background:#f0f3f9;border-radius:8px;padding:8px 10px;margin:6px 0 2px;color:var(--muted);line-height:1.65;font-size:12.5px}
+.vhelp{background:#1e1e24;border-radius:8px;padding:8px 10px;margin:6px 0 2px;color:var(--muted);line-height:1.65;font-size:12.5px}
 .more-item{display:flex;align-items:center;gap:12px;padding:13px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
 .more-item:last-child{border-bottom:none}
 @media(min-width:960px){
@@ -103,6 +103,11 @@ td.num,th.num{text-align:right}
   .col-span{grid-column:1/-1}
   h1{font-size:20px}
 }
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),#141418;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.hero{box-shadow:0 22px 70px rgba(224,45,60,.28)}
+.btn-primary{box-shadow:0 4px 18px rgba(224,45,60,.35)}
+.btn-gold{box-shadow:0 4px 18px rgba(255,90,99,.3)}
+input:focus,select:focus{outline:none;border-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -115,8 +120,8 @@ td.num,th.num{text-align:right}
   <button class="menu-btn" id="m-cashflow" onclick="showPage('cashflow')"><span class="chip" style="background:var(--amber-bg);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>รายรับ-จ่าย</button>
   <button class="menu-btn" id="m-tax" onclick="showPage('tax')"><span class="chip" style="background:var(--purple-bg);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14l6-6"/><circle cx="9.5" cy="8.5" r="1.5"/><circle cx="14.5" cy="13.5" r="1.5"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></span>ภาษี</button>
   <button class="menu-btn" id="m-scenario" onclick="showPage('scenario')"><span class="chip" style="background:var(--accent-bg);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 14c2-1 3-6 5-6s3 3 5 2 2-4 3-5"/></svg></span>Scenario</button>
-  <button class="menu-btn" id="m-rules" onclick="showPage('rules')"><span class="chip" style="background:var(--gold-bg);color:#8a6410"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>รัฐธรรมนูญ</button>
-  <button class="menu-btn" id="m-settings" onclick="showPage('settings')"><span class="chip" style="background:#eef1f8;color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>ตั้งค่า / ข้อมูล</button>
+  <button class="menu-btn" id="m-rules" onclick="showPage('rules')"><span class="chip" style="background:var(--gold-bg);color:#ff9ba0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>รัฐธรรมนูญ</button>
+  <button class="menu-btn" id="m-settings" onclick="showPage('settings')"><span class="chip" style="background:rgba(255,255,255,.08);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>ตั้งค่า / ข้อมูล</button>
 </aside>
 
 <main>
@@ -132,7 +137,7 @@ td.num,th.num{text-align:right}
     <div class="row">
       <div style="display:flex;align-items:center;gap:13px">
         <div id="mood" style="font-size:40px;line-height:1">🙂</div>
-        <div><div class="metric-label">มูลค่าสุทธิ (Net worth)</div><div class="metric-value" id="networth">฿0</div><div class="small" id="mood-label" style="color:#e8c96a;font-weight:700"></div></div>
+        <div><div class="metric-label">มูลค่าสุทธิ (Net worth)</div><div class="metric-value" id="networth">฿0</div><div class="small" id="mood-label" style="color:#ffc9cb;font-weight:700"></div></div>
       </div>
       <div style="text-align:right"><div class="metric-label">เส้นทางสู่ ฿1,000,000</div><div style="font-size:19px;font-weight:800" id="path-pct">0%</div></div>
     </div>
@@ -182,9 +187,9 @@ td.num,th.num{text-align:right}
       <div class="small" style="color:var(--muted)" id="disc-note"></div>
     </div>
   </div>
-  <div class="card" id="cheer-card" style="margin-top:12px;background:var(--green-bg);border-color:#bfe8d8">
-    <span class="small" style="font-weight:700;color:#0a5c42">💚 กำลังใจวันนี้</span>
-    <div id="cheer-list" style="font-size:13.5px;line-height:1.9;color:#0a5c42;margin-top:4px"></div>
+  <div class="card" id="cheer-card" style="margin-top:12px;background:var(--green-bg);border-color:rgba(74,222,128,.3)">
+    <span class="small" style="font-weight:700;color:#7ef0c0">💚 กำลังใจวันนี้</span>
+    <div id="cheer-list" style="font-size:13.5px;line-height:1.9;color:#7ef0c0;margin-top:4px"></div>
   </div>
   <div class="card advice" style="margin-top:12px">
     <span class="tag">✦ คำแนะนำจาก AI</span>
@@ -247,7 +252,7 @@ td.num,th.num{text-align:right}
       <div><label>ตลาด</label><select id="v-mkt" onchange="vMktHint()"><option>TH</option><option>US</option></select></div>
       <div><label>ราคาเป้านักวิเคราะห์เฉลี่ย (ไม่บังคับ)</label><input id="v-atarget" type="number" step="0.01"></div>
     </div>
-    <div class="small" id="v-mkt-hint" style="margin-top:6px;padding:8px 10px;background:var(--accent-bg);border-radius:9px;color:#1e40af"></div>
+    <div class="small" id="v-mkt-hint" style="margin-top:6px;padding:8px 10px;background:var(--accent-bg);border-radius:9px;color:#ffb3b6"></div>
     <button class="btn-ghost btn-sm" style="margin-top:8px" onclick="fetchUSVal()">⚡ ดึงข้อมูลหุ้น US อัตโนมัติ (พิมพ์ Ticker ก่อนกด)</button>
     <div class="small" id="v-fetch-status" style="padding:4px 2px;color:var(--teal)"></div>
     <div class="grid2">
@@ -352,7 +357,7 @@ td.num,th.num{text-align:right}
     <div class="metric-label">กำไร/ขาดทุนที่ขายแล้ว (Realized)</div>
     <div class="metric-value" style="font-size:21px" id="t-pl">—</div>
     <div class="small" style="color:var(--muted)" id="t-winrate"></div>
-    <div class="small" style="margin-top:10px;padding:9px 11px;background:var(--gold-bg);border-radius:9px;color:#6b4e0c">กติกา Satellite: เสี่ยงต่อไม้ไม่เกิน 1-2% ของพอร์ต · มีจุดออกก่อนเข้าเสมอ · ห้ามย้ายเงิน Core มาถัวขาดทุน</div>
+    <div class="small" style="margin-top:10px;padding:9px 11px;background:var(--gold-bg);border-radius:9px;color:#ffd7d9">กติกา Satellite: เสี่ยงต่อไม้ไม่เกิน 1-2% ของพอร์ต · มีจุดออกก่อนเข้าเสมอ · ห้ามย้ายเงิน Core มาถัวขาดทุน</div>
   </div>
   </div>
   <div class="section-title">ประวัติซื้อขาย</div>
@@ -435,7 +440,7 @@ td.num,th.num{text-align:right}
     <div class="metric-label" style="margin-top:10px">เงินคืนภาษีที่คาดว่าจะได้</div>
     <div class="metric-value" style="font-size:22px;color:var(--green)" id="tx-refund">—</div>
     <div class="small" style="color:var(--muted);margin-top:8px" id="tx-detail"></div>
-    <div class="small" style="margin-top:10px;padding:9px 11px;background:var(--gold-bg);border-radius:9px;color:#6b4e0c" id="tx-suggest"></div>
+    <div class="small" style="margin-top:10px;padding:9px 11px;background:var(--gold-bg);border-radius:9px;color:#ffd7d9" id="tx-suggest"></div>
   </div>
   </div>
   <div class="section-title">รายการลดหย่อนของคุณ</div>
@@ -519,15 +524,15 @@ td.num,th.num{text-align:right}
   <div class="card">
     <div class="more-item" onclick="showPage('tax')"><span class="chip" style="background:var(--purple-bg);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M9 14l6-6"/><circle cx="9.5" cy="8.5" r="1.5"/><circle cx="14.5" cy="13.5" r="1.5"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></span>ภาษี &amp; เงินคืน</div>
     <div class="more-item" onclick="showPage('scenario')"><span class="chip" style="background:var(--accent-bg);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 14c2-1 3-6 5-6s3 3 5 2 2-4 3-5"/></svg></span>Scenario จำลองสถานการณ์</div>
-    <div class="more-item" onclick="showPage('rules')"><span class="chip" style="background:var(--gold-bg);color:#8a6410"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>📜 รัฐธรรมนูญการเงิน</div>
-    <div class="more-item" onclick="showPage('settings')"><span class="chip" style="background:#eef1f8;color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>ตั้งค่า / ข้อมูล / AI</div>
+    <div class="more-item" onclick="showPage('rules')"><span class="chip" style="background:var(--gold-bg);color:#ff9ba0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>📜 รัฐธรรมนูญการเงิน</div>
+    <div class="more-item" onclick="showPage('settings')"><span class="chip" style="background:rgba(255,255,255,.08);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>ตั้งค่า / ข้อมูล / AI</div>
   </div>
 </div>
 
 <!-- RULES -->
 <div class="page" id="page-rules">
   <div class="section-title">📜 รัฐธรรมนูญการเงิน</div>
-  <div class="card" style="background:var(--gold-bg);border-color:#eeddb0"><div class="small" style="color:#6b4e0c;line-height:1.7">เขียนไว้ตอนมีสติ อ่านตอนอยากละเมิด — ระบบตรวจอัตโนมัติจากข้อมูลจริง ไม่พึ่งความจำและไม่พึ่งกำลังใจ · ผิดข้อไหนไม่ต้องโทษตัวเอง บันทึกแล้วเริ่มใหม่วันถัดไป</div></div>
+  <div class="card" style="background:var(--gold-bg);border-color:#eeddb0"><div class="small" style="color:#ffd7d9;line-height:1.7">เขียนไว้ตอนมีสติ อ่านตอนอยากละเมิด — ระบบตรวจอัตโนมัติจากข้อมูลจริง ไม่พึ่งความจำและไม่พึ่งกำลังใจ · ผิดข้อไหนไม่ต้องโทษตัวเอง บันทึกแล้วเริ่มใหม่วันถัดไป</div></div>
   <div class="section-title">ตรวจวินัยอัตโนมัติ</div>
   <div class="card" id="disc-checks"></div>
   <div class="section-title">แผนขาย 30 วัน (ทางสายกลาง)</div>
@@ -605,10 +610,10 @@ td.num,th.num{text-align:right}
   <button id="nav-debts" onclick="showPage('debts')"><span class="chip" style="background:var(--red-bg);color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>หนี้สิน</button>
   <button id="nav-invest" onclick="showPage('invest')"><span class="chip" style="background:var(--green-bg);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>ลงทุน</button>
   <button id="nav-cashflow" onclick="showPage('cashflow')"><span class="chip" style="background:var(--amber-bg);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>รับ-จ่าย</button>
-  <button id="nav-more" onclick="showPage('more')"><span class="chip" style="background:#eef1f8;color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>อื่นๆ</button>
+  <button id="nav-more" onclick="showPage('more')"><span class="chip" style="background:rgba(255,255,255,.08);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>อื่นๆ</button>
 </nav>
 <div id="alert-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,25,60,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:20px;max-height:80vh;overflow:auto">
+  <div style="background:#1a1a1f;border-radius:16px;max-width:480px;width:100%;padding:20px;max-height:80vh;overflow:auto">
     <div style="font-weight:800;color:var(--navy);font-size:16px">🔔 แจ้งเตือนสำคัญวันนี้</div>
     <div id="alert-modal-body" style="font-size:13.5px;line-height:1.8;margin-top:10px"></div>
     <button class="btn-primary" style="width:100%;margin-top:14px" onclick="document.getElementById('alert-modal').classList.add('hidden')">รับทราบ</button>
@@ -723,7 +728,7 @@ function renderHome(){
   }).join(''):'<div class="placeholder">ยังไม่มีหุ้นในพอร์ต — เพิ่มได้ที่หน้าตั้งค่า</div>';
   renderMood();renderCheer();renderEF();renderNWHist(nw);
 }
-const STYLES={'เติบโต (Growth)':['#e6f7f1','#0f9d6e'],'ปันผล (Dividend)':['#eff6ff','#2563eb'],'แข็งแกร่ง (Defensive)':['#e3f5f5','#0e8f8f'],'วัฏจักร (Cyclical)':['#fef3c7','#b45309'],'Turnaround':['#f3eefe','#7c3aed'],'เก็งกำไร (Speculative)':['#fdecec','#d64545'],'ยังไม่จัดประเภท':['#eef1f8','#6b7280']};
+const STYLES={'เติบโต (Growth)':['rgba(74,222,128,.15)','#4ade80'],'ปันผล (Dividend)':['rgba(147,197,253,.15)','#93c5fd'],'แข็งแกร่ง (Defensive)':['rgba(94,234,212,.15)','#5eead4'],'วัฏจักร (Cyclical)':['rgba(251,191,36,.15)','#fbbf24'],'Turnaround':['rgba(196,181,253,.15)','#c4b5fd'],'เก็งกำไร (Speculative)':['rgba(255,107,107,.15)','#ff8a8f'],'ยังไม่จัดประเภท':['rgba(255,255,255,.08)','#a1a1aa']};
 function renderMood(){
   const ms=monthStats(todayMonth());const left=ms.inc-ms.exp;
   let score=50;
@@ -790,8 +795,8 @@ function renderNWHist(nw){
     const hpx=Math.max(6,Math.abs(x.nw)/max*38);
     const lab=Math.abs(x.nw)>=1000000?(x.nw/1000000).toFixed(2)+'M':Math.round(x.nw/1000)+'k';
     return '<div style="flex:'+(few?'0 0 58px':'1')+';text-align:center;min-width:0;align-self:flex-end">'+
-      '<div style="font-size:9.5px;font-weight:700;color:'+(x.nw>=0?'var(--navy2)':'var(--red)')+'">'+lab+'</div>'+
-      '<div style="height:'+hpx+'px;background:'+(x.nw>=0?'var(--navy2)':'var(--red)')+';border-radius:4px 4px 0 0;margin:2px 6px 0" title="'+fmt(x.nw)+'"></div>'+
+      '<div style="font-size:9.5px;font-weight:700;color:'+(x.nw>=0?'#f4f4f6':'var(--red)')+'">'+lab+'</div>'+
+      '<div style="height:'+hpx+'px;background:'+(x.nw>=0?'#f4f4f6':'var(--red)')+';border-radius:4px 4px 0 0;margin:2px 6px 0" title="'+fmt(x.nw)+'"></div>'+
       '<div style="font-size:9.5px;color:var(--muted)">'+x.month.slice(5)+'/'+x.month.slice(2,4)+'</div></div>';
   }).join('');
 }
@@ -968,7 +973,7 @@ function valCompute(v){
   return {outs,fair,method,mos,q,pe,peg,pbv};
 }
 function valVerdict(mos,q){
-  if(mos===null)return['—','#eef1f8','#6b7280'];
+  if(mos===null)return['—','rgba(255,255,255,.08)','#6b7280'];
   if(mos>=0.2)return q<=2?['ถูก แต่ระวัง Value trap','var(--amber-bg)','var(--amber)']:['ถูก 🟢','var(--green-bg)','var(--green)'];
   if(mos>=-0.1)return['เหมาะสม 🟡','var(--amber-bg)','var(--amber)'];
   return['แพง 🔴','var(--red-bg)','var(--red)'];
@@ -1352,7 +1357,7 @@ function renderInvest(){
     const net=v*(1-sellFeeRateOf(p));
     return '<div style="padding:13px 0;border-bottom:1px solid var(--line)">'+
       '<div class="row" style="align-items:flex-start">'+
-      '<div><b style="font-size:15.5px">'+p.ticker+'</b> <span class="small" style="color:var(--muted)">'+p.market+'</span> <span class="pill" style="background:'+(p.type==='Core'?'#e8edf8':'var(--amber-bg)')+';color:'+(p.type==='Core'?'var(--navy)':'var(--amber)')+'">'+p.type+'</span> <span class="pill" style="background:'+st[0]+';color:'+st[1]+'">'+(p.style||'ยังไม่จัดประเภท')+'</span>'+
+      '<div><b style="font-size:15.5px">'+p.ticker+'</b> <span class="small" style="color:var(--muted)">'+p.market+'</span> <span class="pill" style="background:'+(p.type==='Core'?'rgba(255,255,255,.10)':'var(--amber-bg)')+';color:'+(p.type==='Core'?'var(--navy)':'var(--amber)')+'">'+p.type+'</span> <span class="pill" style="background:'+st[0]+';color:'+st[1]+'">'+(p.style||'ยังไม่จัดประเภท')+'</span>'+
       '<div class="small" style="color:var(--muted);margin-top:3px">'+p.qty.toLocaleString()+' หุ้น @ '+p.cost+' · ต้นทุน '+fmt(c)+(hasLast?' · ราคาล่าสุด '+p.last:'')+'</div></div>'+
       '<div style="text-align:right"><div style="font-size:16.5px;font-weight:800">'+fmt(v)+'</div>'+
       '<div class="small" style="font-weight:700;color:'+(plv>=0?'var(--green)':'var(--red)')+'">'+pf(plv)+' ('+(plp>=0?'+':'')+plp.toFixed(1)+'%)</div>'+
@@ -1543,7 +1548,7 @@ function renderUSCalc(){
     const gain=thbBack-thb;
     const tax=gain>0?gain*taxR:0;
     const net=gain-tax;
-    out+='<div style="margin-top:8px;padding:9px 11px;background:var(--accent-bg);border-radius:9px;color:#1e40af">ขายที่ USD '+D2(target)+': ได้เงินกลับ '+fmt(thbBack)+'<br>'+
+    out+='<div style="margin-top:8px;padding:9px 11px;background:var(--accent-bg);border-radius:9px;color:#ffb3b6">ขายที่ USD '+D2(target)+': ได้เงินกลับ '+fmt(thbBack)+'<br>'+
       'กำไรก่อนภาษี '+(gain>=0?'+':'')+fmt(gain).replace('฿','฿')+' → ภาษีไทยตอนโอนกลับ ('+(taxR*100).toFixed(0)+'% ของกำไร): '+fmt(tax)+'<br>'+
       '<b>กำไรสุทธิจริง: '+(net>=0?'+':'')+fmt(net)+' ('+D2(net/thb*100)+'% ของเงินลงทุน)</b></div>';
   }
